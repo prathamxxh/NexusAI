@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  CUSTOMER
+  AGENT
+  ADMIN
+}
+enum Status {
+  OPEN
+  PENDING
+  CLOSED
+}
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+enum Category {
+  GENERAL
+  BILLING
+  TECHNICAL
+  ACCOUNT
+}
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userAgent String?
+  @@index([userId])
+  @@index([expiresAt])
+}
+model PasswordResetToken {
+  id        String    @id
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  @@index([userId])
+  @@index([expiresAt])
+}
+model Attachment {
+  id       String @id @default(cuid())
+  name     String
+  mime     String
+  data     Bytes
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([ticketId])
+}
+model Organization {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  users    User[]
+  tickets  Ticket[]
+  articles Article[]
+  tags     Tag[]
+  knowledgeDocuments KnowledgeDocument[]
+}
+model User {
+  id       String       @id @default(cuid())
+  email    String       @unique
+  name     String
+  password String
+  role     Role         @default(CUSTOMER)
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id])
+  tickets  Ticket[]     @relation("customer")
+  assigned Ticket[]     @relation("assignee")
+  messages Message[]
+  sessions Session[]
+  resetTokens PasswordResetToken[]
+  disabledAt DateTime?
+  activities TicketActivity[]
+  @@index([orgId])
+}
+model Ticket {
+  id         String       @id @default(cuid())
+  subject    String
+  status     Status       @default(OPEN)
+  priority   Priority     @default(MEDIUM)
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id])
+  customerId String
+  customer   User         @relation("customer", fields: [customerId], references: [id])
+  assigneeId String?
+  assignee   User?        @relation("assignee", fields: [assigneeId], references: [id])
+  messages    Message[]
+  attachments Attachment[]
+  category    Category     @default(GENERAL)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  tags       TicketTag[]
+  activities TicketActivity[]
+  @@index([orgId, status, createdAt])
+  @@index([customerId])
+  @@index([assigneeId])
+}
+model Message {
+  id        String   @id @default(cuid())
+  body      String
+  internal  Boolean  @default(false)
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+  @@index([ticketId, createdAt])
+  @@index([authorId])
+}
+model Article {
+  id    String       @id @default(cuid())
+  title String
+  body  String
+  orgId String
+  org   Organization @relation(fields: [orgId], references: [id])
+  document KnowledgeDocument?
+  @@index([orgId])
+}
+
+model Tag {
+  id    String      @id @default(cuid())
+  name  String
+  orgId String
+  org   Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  tickets TicketTag[]
+  @@unique([orgId, name])
+  @@index([orgId])
+}
+model TicketTag {
+  ticketId String
+  tagId    String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([ticketId, tagId])
+  @@index([tagId])
+}
+model TicketActivity {
+  id        String   @id @default(cuid())
+  ticketId  String
+  actorId   String
+  type      String
+  detail    String
+  createdAt DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  @@index([ticketId, createdAt])
+  @@index([actorId])
+}
+
+
+model KnowledgeDocument {
+  id        String   @id @default(cuid())
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  title     String
+  filename  String
+  mime      String
+  status    String   @default("QUEUED")
+  articleId String?  @unique
+  article   Article? @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  source    Bytes?
+  attempts  Int      @default(0)
+  nextAttemptAt DateTime @default(now())
+  lockedAt  DateTime?
+  lockId    String?
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  chunks    KnowledgeChunk[]
+  @@index([orgId, createdAt])
+  @@index([status, nextAttemptAt])
+}
+
+model KnowledgeChunk {
+  id         String @id @default(cuid())
+  documentId String
+  document   KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  orgId      String
+  content    String
+  chunkIndex Int
+  embedding  Unsupported("vector(1536)")?
+  @@unique([documentId, chunkIndex])
+  @@index([orgId])
+}

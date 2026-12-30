@@ -1,0 +1,14 @@
+ALTER TABLE "Ticket" ADD COLUMN "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+CREATE TABLE "Tag" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "orgId" TEXT NOT NULL, CONSTRAINT "Tag_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "TicketTag" ("ticketId" TEXT NOT NULL, "tagId" TEXT NOT NULL, CONSTRAINT "TicketTag_pkey" PRIMARY KEY ("ticketId", "tagId"));
+CREATE TABLE "TicketActivity" ("id" TEXT NOT NULL, "ticketId" TEXT NOT NULL, "actorId" TEXT NOT NULL, "type" TEXT NOT NULL, "detail" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "TicketActivity_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "Tag_orgId_name_key" ON "Tag"("orgId", "name");
+CREATE INDEX "Tag_orgId_idx" ON "Tag"("orgId");
+CREATE INDEX "TicketTag_tagId_idx" ON "TicketTag"("tagId");
+CREATE INDEX "TicketActivity_ticketId_createdAt_idx" ON "TicketActivity"("ticketId", "createdAt");
+CREATE INDEX "TicketActivity_actorId_idx" ON "TicketActivity"("actorId");
+ALTER TABLE "Tag" ADD CONSTRAINT "Tag_orgId_fkey" FOREIGN KEY ("orgId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "TicketTag" ADD CONSTRAINT "TicketTag_ticketId_fkey" FOREIGN KEY ("ticketId") REFERENCES "Ticket"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "TicketTag" ADD CONSTRAINT "TicketTag_tagId_fkey" FOREIGN KEY ("tagId") REFERENCES "Tag"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "TicketActivity" ADD CONSTRAINT "TicketActivity_ticketId_fkey" FOREIGN KEY ("ticketId") REFERENCES "Ticket"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "TicketActivity" ADD CONSTRAINT "TicketActivity_actorId_fkey" FOREIGN KEY ("actorId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1,0 +1,12 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: nexusai }
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nexusai"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes: { pgdata: {} }

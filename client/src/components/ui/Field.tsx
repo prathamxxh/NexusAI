@@ -1,0 +1,5 @@
+import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { cn } from "../../lib/utils";
+export function Input(props: InputHTMLAttributes<HTMLInputElement>) { return <input {...props} className={cn("h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10",props.className)} />; }
+export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) { return <select {...props} className={cn("h-10 rounded-lg border border-input bg-white px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10",props.className)} />; }
+export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) { return <textarea {...props} className={cn("min-h-28 w-full resize-y rounded-lg border border-input bg-white p-3 text-sm outline-none placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10",props.className)} />; }

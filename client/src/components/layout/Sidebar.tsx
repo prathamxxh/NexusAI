@@ -1,0 +1,13 @@
+import { Headset, LayoutDashboard, Ticket, BookOpen, Users, Settings, LogOut, PanelLeftClose } from "lucide-react";
+import { NavLink } from "react-router-dom";
+import { cn } from "../../lib/utils";
+import { useAuth } from "../../context/AuthContext";
+const links=[{to:"/",label:"Overview",icon:LayoutDashboard},{to:"/tickets",label:"Tickets",icon:Ticket},{to:"/knowledge",label:"Knowledge base",icon:BookOpen},{to:"/team",label:"Team",icon:Users},{to:"/settings",label:"Settings",icon:Settings}];
+export function Sidebar({open,onClose}:{open:boolean;onClose:()=>void}) {
+ const {user,signOut}=useAuth();
+ return <><div onClick={onClose} className={cn("fixed inset-0 z-30 bg-slate-950/40 lg:hidden",open?"block":"hidden")}/><aside className={cn("fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-800 bg-[#111827] text-slate-300 transition-transform lg:static lg:translate-x-0",open?"translate-x-0":"-translate-x-full")}>
+ <div className="flex h-20 items-center gap-3 border-b border-white/10 px-6"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500 text-white"><Headset size={20}/></span><div><p className="text-lg font-bold tracking-tight text-white">NexusAI</p><p className="text-[10px] uppercase tracking-[.2em] text-slate-500">Support workspace</p></div></div>
+ <div className="px-4 pt-7"><p className="px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Workspace</p><nav className="mt-3 space-y-1">{links.filter(x=>x.to==="/team" ? user?.role==="ADMIN" : x.to!=="/knowledge" || user?.role!=="CUSTOMER").map(({to,label,icon:Icon})=><NavLink key={to} to={to} end={to==="/"} onClick={onClose} className={({isActive})=>cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",isActive?"bg-indigo-500/15 text-indigo-300":"text-slate-400 hover:bg-white/5 hover:text-white")}><Icon size={18}/>{label}</NavLink>)}</nav></div>
+ <div className="mt-auto border-t border-white/10 p-4"><div className="mb-3 flex items-center gap-3 rounded-xl bg-white/5 p-3"><div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-500/20 text-sm font-bold text-indigo-200">{user?.name?.slice(0,1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{user?.name}</p><p className="text-xs text-slate-500">{user?.role.toLowerCase()}</p></div></div><button onClick={()=>signOut().then(()=>location.assign("/login"))} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-white/5 hover:text-white"><LogOut size={17}/>Sign out</button></div>
+ </aside></>;
+}

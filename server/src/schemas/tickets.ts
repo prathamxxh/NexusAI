@@ -1,0 +1,5 @@
+import { z } from "zod";
+import { category, priority, status, text } from "./common";
+export const newTicket = z.object({ subject: text.max(200), body: text, category: category.default("GENERAL") });
+export const changes = z.object({ status, priority, category, assigneeId: z.string().max(40).nullable(), tags: z.array(z.string().trim().min(1).max(32)).max(8) }).partial().strict();
+export const listQuery = z.object({ q: z.string().trim().max(100).optional(), status: status.optional(), priority: priority.optional(), category: category.optional(), assigneeId: z.string().max(40).optional(), tag: z.string().trim().min(1).max(32).optional(), createdFrom: z.coerce.date().optional(), createdTo: z.coerce.date().optional(), sort: z.enum(["newest", "oldest", "priority", "updated"]).default("newest"), page: z.coerce.number().int().min(1).max(10000).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(20) }).refine(v => !v.createdFrom || !v.createdTo || v.createdFrom <= v.createdTo, { message: "createdFrom must be before createdTo", path: ["createdTo"] });

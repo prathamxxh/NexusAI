@@ -1,0 +1,10 @@
+import { z } from "zod";
+import { email } from "./common";
+const name = z.string().trim().min(1).max(100);
+const password = z.string().min(8).max(72);
+export const forgot = z.object({ email });
+export const reset = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/), password });
+export const profileChanges = z.object({ name, email, currentPassword: z.string().max(72) }).partial().strict().refine(v => v.name !== undefined || v.email !== undefined, "Provide a name or email");
+export const passwordChange = z.object({ currentPassword: z.string().min(1).max(72), newPassword: password });
+export const userChanges = z.object({ role: z.enum(["CUSTOMER", "AGENT", "ADMIN"]), disabled: z.boolean() }).partial().strict().refine(v => Object.keys(v).length > 0, "Provide a change");
+export const sessionId = z.object({ id: z.string().regex(/^[a-f0-9]{64}$/) });

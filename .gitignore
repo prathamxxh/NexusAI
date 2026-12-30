@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build output and test artifacts
+dist/
+build/
+coverage/
+
+# Logs and local data
+*.log
+*.db
+*.sqlite
+uploads/
+
+# Operating system and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Local certificates and private keys
+*.pem
+*.key
