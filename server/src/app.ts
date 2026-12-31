@@ -7,7 +7,11 @@ import { sendError } from "./utils/response";
 
 export function createApp({ rateLimitMax = 20 } = {}) {
   const app = express();
-  const origin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+
+// Trust Render's reverse proxy for client IP detection.
+app.set("trust proxy", 1);
+
+const origin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
   const limiter = () => rateLimit({ windowMs: 60_000, limit: rateLimitMax, handler: (_req, res) => sendError(res, 429, "RATE_LIMITED", "Too many requests. Please try again shortly.") });
     // Configure CORS before custom request validation.
   app.use(cors({ origin, credentials: true }));
