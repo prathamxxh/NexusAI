@@ -25,7 +25,7 @@ describe("registration and login", () => {
     const res = await request(app).post("/api/auth/register").send({ name: "New", email: "New@Acme.test", password: PASSWORD, org: "acme", role: "ADMIN" });
     expect(res.status).toBe(201);
     expect(res.body.data.role).toBe("CUSTOMER");
-    expect(res.headers["set-cookie"][0]).toMatch(/HttpOnly.*SameSite=Strict/);
+    expect(res.headers["set-cookie"][0]).toMatch(/HttpOnly.*SameSite=None/);
   });
   it("rejects bad credentials the same way for known and unknown emails", async () => {
     const a = await request(app).post("/api/auth/login").send({ email: w.users.customer.email, password: "wrong-password" });

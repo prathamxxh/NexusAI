@@ -2,7 +2,8 @@ import { db } from "../db";
 import { HttpError } from "../errors";
 import { User } from "@prisma/client";
 import * as tickets from "./tickets";
-import { AiError, embed, openAI } from "./openai";
+import { AiError, embed } from "./openai";
+import { geminiChat } from "./gemini";
 
 const publicFields = { id: true, title: true, filename: true, mime: true, status: true, error: true, attempts: true, nextAttemptAt: true, articleId: true, createdAt: true, updatedAt: true } as const;
 /** Puts a document back at the start of the queue and cancels any run in progress. */
@@ -70,7 +71,10 @@ export const minScore = () => {
   return process.env.RAG_MIN_SCORE && Number.isFinite(n) ? n : 0.25;
 };
 export async function retrieve(u: User, question: string, limit = 5) {
-  const [vector] = await embed([question.slice(-8000)]);
+  const [vector] = await embed(
+  [question.slice(-8000)],
+  "RETRIEVAL_QUERY"
+);
   const literal = `[${vector.join(",")}]`;
   // MATERIALIZED filters by organisation BEFORE ranking. An approximate index ranks first and
   // filters afterwards, which can return nothing for a small organisation.
@@ -104,11 +108,7 @@ async function withFallback<T, F>(run: () => Promise<T>, fallback: () => F | Pro
     return { ...(await fallback()), fallback: true } as any;
   }
 }
-function reply(data: any): string {
-  const content = data?.choices?.[0]?.message?.content;
-  if (typeof content !== "string" || !content.trim()) throw new AiError(502, "AI provider returned an empty response.");
-  return content;
-}
+
 async function keywordSources(orgId: string, question: string) {
   const words = [...new Set(question.toLowerCase().match(/[a-z]{4,}/g))];
   const articles = await db.article.findMany({ where: { orgId } });
@@ -121,8 +121,12 @@ async function publicThread(u: User, ticketId: string) {
   const t = await tickets.get(u, ticketId);
   return { t, messages: t.messages.filter(m => !m.internal) };
 }
-const chat = async (system: string, user: string, extra: object = {}) =>
-  reply(await openAI("chat/completions", { model: process.env.OPENAI_MODEL || "gpt-4o-mini", ...extra, messages: [{ role: "system", content: system }, { role: "user", content: user }] }));
+const chat = (system: string, user: string, extra: object = {}) =>
+  geminiChat(
+    system,
+    user,
+    Boolean((extra as any).response_format)
+  );
 
 export async function suggest(u: User, ticketId: string) {
   const { t, messages } = await publicThread(u, ticketId);
