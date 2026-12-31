@@ -6,7 +6,7 @@ import * as auth from "../services/auth";
 import * as tickets from "../services/tickets";
 import * as knowledge from "../services/knowledge";
 import * as K from "../schemas/knowledge";
-export const options = { httpOnly: true, sameSite: "strict" as const, secure: process.env.NODE_ENV === "production", path: "/api" };
+export const options = { httpOnly: true, sameSite: "none" as const, secure: process.env.NODE_ENV === "production", path: "/api" };
 export const signIn = (res: Response, s: Awaited<ReturnType<typeof auth.login>>, code = 200) =>
   res.cookie("sid", s.token, { ...options, maxAge: 8 * 3600_000 }).status(code).json({ success: true, data: { ...s.user, csrfToken: auth.csrfToken(s.token) } });
 export const register = handle(async (req, res) => signIn(res, await auth.register(S.register.parse(req.body), req.get("user-agent")), 201));
