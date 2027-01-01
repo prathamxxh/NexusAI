@@ -1,45 +1,161 @@
 # NexusAI — AI-Powered Customer Support Platform
 
-NexusAI is a multi-tenant customer-support application built with React, TypeScript, Node.js, Express and PostgreSQL. It combines ticket workflows with an organisation-scoped knowledge base and retrieval-augmented generation (RAG) for AI-assisted support.
+NexusAI is a full-stack, multi-tenant customer support SaaS platform that combines intelligent ticket management, role-based access control, and Retrieval-Augmented Generation (RAG) to help support teams resolve customer queries efficiently.
 
-> **Project status:** Portfolio/development project. The application has been run locally, but production deployment, email delivery and production operations require additional configuration. Do not use the demo setup for real customer data.
+Built using React, TypeScript, Node.js, PostgreSQL, pgvector, and Google Gemini, NexusAI provides AI-assisted ticket summarisation, classification, and knowledge-grounded response generation.
+
+**Live Application:** https://nexusai-frontend-tq63.onrender.com
+
+**Backend Health:** https://nexusai-api-rny4.onrender.com/health
+
+**GitHub:** https://github.com/prathamxxh/NexusAI
+
+---
 
 ## Features
 
-- Cookie-based authentication, role-aware access and CSRF protection.
-- Customer, agent and administrator roles with organisation-scoped access.
-- Ticket creation, search, combined filters, sorting, pagination, assignment, priority and status management.
-- Customer-visible replies, staff-only internal notes, tags and ticket activity timeline.
-- Attachment upload and access checks for supported file types.
-- Knowledge-base article management and PDF/TXT document ingestion.
-- Background document indexing with retry handling.
-- Text extraction, chunking and OpenAI embeddings stored in PostgreSQL with pgvector.
-- Semantic retrieval with organisation filtering and source metadata for AI-assisted replies.
-- AI ticket summarisation and classification.
-- Account settings, password changes/reset flows and session management.
-- Automated backend tests using Vitest and Supertest.
+### AI-Powered Customer Support
+- AI-generated ticket summaries.
+- Automatic ticket classification using Google Gemini.
+- Context-aware AI response drafting.
+- Retrieval-Augmented Generation using organisation-specific knowledge.
+- Relevant knowledge-base source references in generated responses.
 
-## Technology stack
+### Ticket Management
+- Customer ticket creation and tracking.
+- Agent assignment and ticket prioritisation.
+- Status management, filtering, sorting and pagination.
+- Customer-visible replies and staff-only internal notes.
+- Ticket activity timeline.
+- Attachment uploads and access checks.
+
+### Knowledge Management and RAG
+- Knowledge-base article management.
+- PDF and TXT document ingestion.
+- Text extraction and document chunking.
+- Gemini embedding generation.
+- Vector embeddings stored using PostgreSQL and pgvector.
+- Organisation-scoped semantic retrieval.
+- Background document indexing with retry handling.
+
+### Security and Multi-Tenancy
+- Cookie-based authentication.
+- Role-based access control: Customer, Agent and Admin.
+- CSRF protection.
+- Secure session handling.
+- Organisation-level data isolation.
+- Protected ticket and knowledge-base access.
+- Account settings and session management.
+
+---
+
+## Technology Stack
 
 | Layer | Technologies |
 |---|---|
 | Frontend | React 18, TypeScript, Vite, React Router, Tailwind CSS |
 | Backend | Node.js, Express, TypeScript, Zod |
-| Database | PostgreSQL 16, pgvector, Prisma ORM |
-| AI | OpenAI chat and embedding APIs |
+| Database | PostgreSQL 16, pgvector |
+| ORM | Prisma |
+| AI | Google Gemini API |
+| Embeddings | Gemini Embedding API (`gemini-embedding-001`) |
+| Embedding Dimensions | 1536 |
+| RAG | Vector similarity search, semantic retrieval, document chunking |
 | Testing | Vitest, Supertest |
-| Local infrastructure | Docker Compose |
+| Infrastructure | Docker Compose, Render, Neon PostgreSQL |
+| Version Control | Git, GitHub |
 
-## Requirements
+---
+
+## System Architecture
+
+```text
+                 React Frontend
+                 (Vite + TypeScript)
+                        |
+                        | HTTPS / REST API
+                        |
+                 Express Backend
+                 (Node.js + TypeScript)
+                        |
+              Authentication & RBAC
+                        |
+                 Application Services
+                  /       |       \
+                 /        |        \
+          Ticketing   Knowledge    Gemini AI
+            System      Base       Integration
+                         |
+                   Document Ingestion
+                         |
+                   Text Extraction
+                         |
+                    Text Chunking
+                         |
+                  Gemini Embeddings
+                         |
+                  PostgreSQL + pgvector
+                         |
+                  Semantic Retrieval
+                         |
+                  Contextual AI Draft
+```
+
+---
+
+## AI and RAG Workflow
+
+NexusAI uses Retrieval-Augmented Generation to provide support agents with responses grounded in their organisation's knowledge base.
+
+1. An agent or administrator adds a knowledge-base article or uploads a supported document.
+2. The backend extracts and processes the document text.
+3. The text is divided into smaller chunks.
+4. Google Gemini generates embeddings for the document chunks.
+5. Embeddings are stored in PostgreSQL using pgvector.
+6. When an agent requests an AI-generated response, the customer's query is converted into an embedding.
+7. Semantic similarity search retrieves relevant knowledge chunks within the same organisation.
+8. Retrieved context is supplied to Gemini.
+9. Gemini generates a contextual response.
+10. The support agent reviews the suggested response before using it.
+
+**Embedding configuration:**
+- Model: `gemini-embedding-001`
+- Dimensions: 1536
+- Vector storage: PostgreSQL + pgvector
+
+---
+
+## Live Deployment
+
+| Component | URL |
+|---|---|
+| Frontend | https://nexusai-frontend-tq63.onrender.com |
+| Backend API | https://nexusai-api-rny4.onrender.com |
+| Health Check | https://nexusai-api-rny4.onrender.com/health |
+
+**Hosting:** Render
+
+**Database:** Neon PostgreSQL
+
+---
+
+## Local Development Setup
+
+### Requirements
 
 - Node.js 20.6 or newer
 - npm
 - Docker Desktop
-- An OpenAI API key for embedding/indexing and live AI features
+- Google Gemini API key for live AI functionality
 
-## Run locally
+### 1. Clone the Repository
 
-### 1. Start PostgreSQL + pgvector
+```bash
+git clone https://github.com/prathamxxh/NexusAI.git
+cd NexusAI
+```
+
+### 2. Start PostgreSQL and pgvector
 
 From the repository root:
 
@@ -48,9 +164,9 @@ docker compose up -d
 docker compose ps
 ```
 
-The database is exposed on host port `5433` to avoid the common local PostgreSQL port `5432`.
+The database is exposed on host port `5433` to avoid conflicts with a local PostgreSQL installation.
 
-### 2. Configure and start the backend
+### 3. Configure and Start the Backend
 
 ```bash
 cd server
@@ -61,9 +177,15 @@ npm run typecheck
 npm run dev
 ```
 
-Edit `server/.env` and set `OPENAI_API_KEY` to your own key if you want to use AI and RAG features. Keep this key private; never commit `.env`. The API runs on `http://localhost:4000` by default.
+Configure the environment variables in `server/.env`.
 
-### 3. Configure and start the frontend
+Add your own Google Gemini API key to enable AI features.
+
+The backend runs at:
+
+`http://localhost:4000`
+
+### 4. Configure and Start the Frontend
 
 Open a second terminal from the repository root:
 
@@ -76,42 +198,50 @@ npm run build
 npm run dev
 ```
 
-Open `http://localhost:5173`. The frontend API URL is configured by `VITE_API_URL` in `client/.env`.
+Open the application:
 
-## Local demo accounts
+`http://localhost:5173`
 
-The seed script creates a `demo` workspace and these local-only accounts (password for all: `demo12345`):
+---
 
-- `customer@demo.test`
-- `agent@demo.test`
-- `admin@demo.test`
+## Local Demo Accounts
 
-These credentials are for local development only. Do not use them in a deployed environment.
+The seed script creates a local `demo` organisation with the following development accounts.
 
-## Tests and checks
+| Role | Email |
+|---|---|
+| Customer | customer@demo.test |
+| Agent | agent@demo.test |
+| Admin | admin@demo.test |
 
-Backend type check:
+**Password for all accounts:** `demo12345`
+
+These credentials are intended for local development only and must never be used in production.
+
+---
+
+## Testing
+
+The backend uses Vitest and Supertest for automated testing.
+
+### Backend Tests
 
 ```bash
 cd server
-npm run typecheck
-```
-
-Backend automated tests:
-
-```bash
 npm test
 ```
 
-**Important:** The test setup clears tables in its configured test database. Run tests only against a dedicated database whose name contains `test`, never against your development or production database. With the bundled Docker database, create it once from the repository root:
+**Latest recorded test result:**
+- 80 tests passed.
+- 1 test skipped.
+
+### Backend Type Checking
 
 ```bash
-docker compose exec db createdb -U postgres nexusai_test
+npm run typecheck
 ```
 
-The default test URL is `postgresql://postgres:postgres@localhost:5433/nexusai_test`. You can override it with `TEST_DATABASE_URL`.
-
-Frontend checks:
+### Frontend Checks
 
 ```bash
 cd client
@@ -119,45 +249,108 @@ npm run typecheck
 npm run build
 ```
 
-## Environment variables
+**Important:** The test setup can clear tables in its configured test database. Always use a dedicated test database, never your development or production database.
 
-Backend configuration is documented in `server/.env.example`. Important values include:
+With the bundled Docker database, create the test database once from the repository root:
 
-- `DATABASE_URL` — PostgreSQL connection string.
-- `CLIENT_ORIGIN` — allowed frontend origin.
-- `OPENAI_API_KEY` — required for real embeddings and AI operations.
-- `OPENAI_MODEL` — chat model (default: `gpt-4o-mini`).
-- `OPENAI_EMBEDDING_MODEL` — embedding model (default: `text-embedding-3-small`).
-- `PORT` — API port (default: `4000`).
-- `RAG_MIN_SCORE` — retrieval score threshold; current default is an initial value and should be evaluated against representative queries.
-- `INGEST_MAX_ATTEMPTS`, `INGEST_RETRY_BASE_SECONDS`, `INGEST_POLL_SECONDS` — ingestion retry/worker settings.
+```bash
+docker compose exec db createdb -U postgres nexusai_test
+```
 
-Frontend configuration is documented in `client/.env.example`.
-
-## Security and production limitations
-
-- Do not commit `.env` files, API keys, passwords, database dumps or customer data.
-- The seed accounts and password are intentionally predictable and must not be used in production.
-- Password-reset email delivery requires configuring a real email provider in `server/src/services/mailer.ts`. In local development, reset links may be printed to the server log.
-- Configure HTTPS, secure production cookies, unique secrets, managed database credentials, backups, monitoring, rate limits and upload scanning before production use.
-- Review `SECURITY_REVIEW.md` before any deployment.
-- AI output is a suggestion and should be reviewed by a human agent. Retrieval citations identify source material but do not guarantee that every generated claim is supported.
-- Scanned/image-only PDFs are not OCR-processed.
-
-## Repository structure
+The default test URL is:
 
 ```text
-nexusai/
-├── client/                 # React + TypeScript frontend
-├── server/                 # Express + TypeScript API
+postgresql://postgres:postgres@localhost:5433/nexusai_test
+```
+
+You can override it using `TEST_DATABASE_URL`.
+
+---
+
+## Environment Configuration
+
+Backend environment variables are documented in:
+
+`server/.env.example`
+
+Important configuration:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `CLIENT_ORIGIN` | Allowed frontend origin |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GEMINI_MODEL` | Gemini chat model |
+| `GEMINI_EMBEDDING_MODEL` | Gemini embedding model; defaults to `gemini-embedding-001` |
+| `PORT` | Backend server port |
+| `NODE_ENV` | Application environment |
+| `RAG_MIN_SCORE` | Retrieval similarity threshold |
+| `INGEST_MAX_ATTEMPTS` | Maximum document ingestion attempts |
+| `INGEST_RETRY_BASE_SECONDS` | Base retry delay |
+| `INGEST_POLL_SECONDS` | Background ingestion polling interval |
+
+The frontend environment configuration is documented in:
+
+`client/.env.example`
+
+**Security:** Never commit `.env` files, database credentials, API keys or private customer information.
+
+---
+
+## Security and Production Considerations
+
+- Authentication and role-based authorisation protect application features.
+- Organisation-scoped queries help prevent cross-tenant data exposure.
+- CSRF protection and secure session-cookie configuration are implemented.
+- AI-generated responses are suggestions and should be reviewed by support agents.
+- Retrieval citations identify source material but do not guarantee that every generated claim is supported.
+- Password-reset email delivery requires a configured email provider.
+- Scanned or image-only PDFs are not OCR-processed.
+- Production deployments should maintain backups, monitoring, rate limits, secure credentials and upload scanning.
+
+---
+
+## Repository Structure
+
+```text
+NexusAI/
+├── client/                  # React + TypeScript frontend
+├── server/                  # Express + TypeScript backend
 │   ├── prisma/              # Prisma schema and migrations
-│   ├── src/                 # Routes, controllers, services and middleware
-│   └── tests/               # Backend tests and fixtures
-├── docker-compose.yml       # Local PostgreSQL + pgvector
+│   ├── src/                 # Routes, controllers and services
+│   └── tests/               # Automated backend tests
+├── docs/
+│   └── index.html           # Project showcase landing page
+├── docker-compose.yml       # PostgreSQL + pgvector
 ├── SECURITY_REVIEW.md       # Security review notes
 └── README.md
 ```
 
+---
+
+## Project Highlights
+
+- Developed a full-stack multi-tenant customer support SaaS application.
+- Integrated Google Gemini for AI-assisted support workflows.
+- Implemented a RAG pipeline using Gemini embeddings and PostgreSQL pgvector.
+- Built organisation-scoped semantic knowledge retrieval.
+- Implemented authentication, CSRF protection and role-based permissions.
+- Verified ticket and knowledge-base isolation across separate organisations.
+- Developed automated backend tests using Vitest and Supertest.
+- Deployed the frontend and backend using Render and Neon PostgreSQL.
+
+---
+
+## Future Improvements
+
+- Production email-provider integration for password resets.
+- OCR support for scanned documents.
+- Expanded end-to-end and integration testing.
+- Improved retrieval evaluation and relevance tuning.
+- Monitoring, logging and operational observability.
+
+---
+
 ## License
 
-No license is currently specified. All rights are reserved unless a license is added to this repository.
+No open-source license has currently been specified. All rights reserved unless a license is added to this repository.
