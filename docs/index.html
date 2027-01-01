@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b14">
+  <title>NexusAI | AI-Powered Customer Support Platform</title>
+  <meta name="description" content="NexusAI is a full-stack AI-powered customer support SaaS platform built with React, TypeScript, Node.js, PostgreSQL and pgvector.">
+
+  <style>
+    :root {
+      --bg: #080b14;
+      --surface: #111725;
+      --surface2: #151e30;
+      --text: #f4f7ff;
+      --muted: #9aa8bd;
+      --accent: #8b7cff;
+      --cyan: #52d5ed;
+      --border: rgba(255,255,255,.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, 90%); margin: auto; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(8,11,20,.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { font-size: 21px; font-weight: 800; letter-spacing: -.8px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 27px; color: var(--muted); font-size: 13px; }
+    .nav-links a:hover { color: white; }
+
+    .hero {
+      padding: 105px 0 85px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(117,93,255,.19), transparent 55%);
+    }
+    .eyebrow {
+      display: inline-block;
+      color: #c0b8ff;
+      border: 1px solid rgba(139,124,255,.35);
+      background: rgba(139,124,255,.09);
+      padding: 7px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      margin-bottom: 25px;
+    }
+    h1 {
+      font-size: clamp(42px, 7vw, 76px);
+      letter-spacing: -4px;
+      line-height: 1.08;
+      max-width: 850px;
+      margin: auto;
+    }
+    h1 span {
+      background: linear-gradient(100deg, #9c8cff, #55d9ed);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      max-width: 680px;
+      color: var(--muted);
+      margin: 24px auto 30px;
+      font-size: 17px;
+    }
+    .actions { display: flex; justify-content: center; gap: 13px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 12px 21px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: .2s;
+    }
+    .primary { background: var(--accent); color: white; }
+    .primary:hover { background: #a093ff; transform: translateY(-2px); }
+    .secondary { border: 1px solid var(--border); background: var(--surface); }
+    .secondary:hover { border-color: var(--accent); }
+
+    .tech-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .tech-list {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 13px;
+    }
+    .tech {
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #dce4f5;
+    }
+
+    section { padding: 85px 0; }
+    .section-heading { margin-bottom: 35px; }
+    .section-heading small { color: var(--cyan); text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
+    h2 { font-size: clamp(30px, 4vw, 42px); letter-spacing: -1.5px; margin: 8px 0; }
+    .section-heading p { color: var(--muted); max-width: 650px; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: .2s;
+    }
+    .card:hover { border-color: rgba(139,124,255,.5); transform: translateY(-3px); }
+    .card-icon { font-size: 25px; margin-bottom: 15px; }
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 13px; }
+
+    .architecture {
+      background: linear-gradient(135deg, #111725, #101426);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px;
+    }
+    .arch-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 13px 0;
+    }
+    .arch-box {
+      background: #1b2540;
+      border: 1px solid rgba(139,124,255,.3);
+      padding: 15px 20px;
+      border-radius: 9px;
+      text-align: center;
+      min-width: 145px;
+    }
+    .arch-box strong { display: block; font-size: 14px; }
+    .arch-box span { color: var(--muted); font-size: 11px; }
+    .arch-arrow { text-align: center; color: var(--accent); font-size: 21px; }
+
+    .status {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 4px 9px;
+      font-size: 11px;
+      border-radius: 5px;
+      background: rgba(82,213,237,.1);
+      color: var(--cyan);
+    }
+    .cta {
+      text-align: center;
+      padding: 55px 25px;
+      border: 1px solid var(--border);
+      background: radial-gradient(ellipse at top, rgba(139,124,255,.16), var(--surface));
+      border-radius: 18px;
+    }
+    .cta p { color: var(--muted); margin: 12px auto 23px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 25px 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .nav-links { gap: 12px; font-size: 11px; }
+      .grid { grid-template-columns: 1fr; }
+      .hero { padding: 75px 0 60px; }
+      h1 { letter-spacing: -2px; }
+      section { padding: 60px 0; }
+    }
+    @media (max-width: 420px) {
+      .nav-links a:nth-child(2) { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a class="logo" href="#">Nexus<span>AI.</span></a>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#stack">Stack</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">FULL-STACK SaaS PROJECT · AI + RAG</div>
+      <h1>Customer support,<br><span>reimagined with AI.</span></h1>
+      <p>
+        NexusAI is an AI-powered customer support platform that combines
+        intelligent ticket management, knowledge retrieval and AI-assisted
+        responses in one unified workspace.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/prathamxxh/NexusAI" target="_blank" rel="noopener">Explore on GitHub ↗</a>
+        <a class="btn secondary" href="#architecture">Explore Architecture ↓</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="tech-strip" id="stack">
+    <div class="container">
+      BUILT WITH MODERN TECHNOLOGIES
+      <div class="tech-list">
+        <span class="tech">React</span>
+        <span class="tech">TypeScript</span>
+        <span class="tech">Node.js</span>
+        <span class="tech">Express</span>
+        <span class="tech">PostgreSQL</span>
+        <span class="tech">Prisma</span>
+        <span class="tech">OpenAI</span>
+        <span class="tech">pgvector</span>
+        <span class="tech">Docker</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section id="about">
+      <div class="container">
+        <div class="section-heading">
+          <small>01 / Overview</small>
+          <h2>What is NexusAI?</h2>
+          <p>
+            A full-stack, multi-tenant customer support SaaS application
+            designed to help teams manage support conversations and use
+            their own knowledge base to assist with responses.
+          </p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-icon">🎯</div>
+            <h3>The problem</h3>
+            <p>Support teams need to manage large volumes of tickets while finding accurate information across scattered documentation.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">💡</div>
+            <h3>The solution</h3>
+            <p>NexusAI brings ticket workflows and knowledge retrieval together with AI-assisted support capabilities.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">⚙️</div>
+            <h3>The engineering</h3>
+            <p>A TypeScript-based full-stack architecture with organisation scoping, database-backed sessions and background ingestion.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-heading">
+          <small>02 / Capabilities</small>
+          <h2>Built to do more.</h2>
+          <p>Core capabilities implemented in the NexusAI codebase.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-icon">🎫</div>
+            <h3>Ticket management</h3>
+            <p>Create, assign, search, filter and track support tickets with priorities, statuses and activity history.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🧠</div>
+            <h3>AI assistance</h3>
+            <p>AI-assisted reply drafting, ticket summarisation and classification using an OpenAI integration.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">📚</div>
+            <h3>Knowledge base</h3>
+            <p>Ingest PDF and text documents, extract content, split it into chunks and generate embeddings.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🔎</div>
+            <h3>Semantic retrieval</h3>
+            <p>Use embeddings and PostgreSQL pgvector to retrieve relevant knowledge for support workflows.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🔐</div>
+            <h3>Secure authentication</h3>
+            <p>Role-based access, organisation scoping, password hashing, CSRF protection and session management.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">⚡</div>
+            <h3>Background processing</h3>
+            <p>Document ingestion jobs with retry handling and configurable processing intervals.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <div class="section-heading">
+          <small>03 / System design</small>
+          <h2>Under the hood.</h2>
+          <p>A simplified overview of the application's technology layers.</p>
+        </div>
+        <div class="architecture">
+          <div class="arch-row">
+            <div class="arch-box">
+              <strong>Frontend</strong>
+              <span>React · TypeScript · Vite</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-row">
+            <div class="arch-box">
+              <strong>Backend API</strong>
+              <span>Node.js · Express</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-row">
+            <div class="arch-box">
+              <strong>Application layer</strong>
+              <span>Auth · Tickets · AI · RAG</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-row">
+            <div class="arch-box">
+              <strong>PostgreSQL</strong>
+              <span>Prisma · pgvector</span>
+            </div>
+            <div class="arch-box">
+              <strong>OpenAI API</strong>
+              <span>Embeddings · AI tasks</span>
+            </div>
+          </div>
+          <p style="text-align:center;color:#9aa8bd;font-size:12px;margin-top:22px">
+            Simplified conceptual architecture — not a deployment topology.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="project-status">
+      <div class="container">
+        <div class="section-heading">
+          <small>04 / Project status</small>
+          <h2>Built and tested locally.</h2>
+          <p>
+            The application has been run locally, with frontend and backend
+            type checks and a frontend production build completed.
+          </p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Frontend</h3>
+            <p>React application and production build verified locally.</p>
+            <span class="status">Build verified</span>
+          </article>
+          <article class="card">
+            <h3>Backend</h3>
+            <p>Express server, database migrations and TypeScript checks verified locally.</p>
+            <span class="status">Local checks passed</span>
+          </article>
+          <article class="card">
+            <h3>AI integration</h3>
+            <p>Requires a configured OpenAI API key to run AI and embedding workflows.</p>
+            <span class="status">API key required</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="cta">
+          <small style="color:#52d5ed;letter-spacing:2px">EXPLORE THE PROJECT</small>
+          <h2>Interested in the engineering?</h2>
+          <p>Explore the source code, architecture and implementation details on GitHub.</p>
+          <a class="btn primary" href="https://github.com/prathamxxh/NexusAI" target="_blank" rel="noopener">View GitHub Repository ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      NexusAI · AI-Powered Customer Support Platform<br>
+      Built as a full-stack engineering project.
+    </div>
+  </footer>
+</body>
+</html>
